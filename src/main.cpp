@@ -4,8 +4,8 @@
 
 using namespace geode::prelude;
 
-// True while a scroll "click" is being held, waiting to be released
-static bool s_scrollHeld = false;
+// Seconds left before the scroll "button" is released (0 = not held)
+static float s_holdLeft = 0.f;
 
 class $modify(CCMouseDispatcher) {
     bool dispatchScrollMSG(float y, float x) {
@@ -14,10 +14,11 @@ class $modify(CCMouseDispatcher) {
         // Only take over the wheel during active gameplay,
         // so scrolling in menus and the pause screen still works
         if (level && !level->m_isPaused && y != 0.f) {
-            if (!s_scrollHeld) {
-                s_scrollHeld = true;
+            if (s_holdLeft <= 0.f) {
                 level->handleButton(true, static_cast<int>(PlayerButton::Jump), true);
             }
+            // Every notch restarts the timer, so fast scrolling keeps holding
+            s_holdLeft = Mod::get()->getSettingValue<int64_t>("hold-ms") / 1000.f;
             return true;
         }
 
@@ -29,10 +30,12 @@ class $modify(GJBaseGameLayer) {
     void update(float dt) {
         GJBaseGameLayer::update(dt);
 
-        // Release after the game has had one update with the button down
-        if (s_scrollHeld) {
-            s_scrollHeld = false;
-            this->handleButton(false, static_cast<int>(PlayerButton::Jump), true);
+        // Let go once the scrolling has paused for long enough
+        if (s_holdLeft > 0.f) {
+            s_holdLeft -= dt;
+            if (s_holdLeft <= 0.f) {
+                this->handleButton(false, static_cast<int>(PlayerButton::Jump), true);
+            }
         }
     }
 };

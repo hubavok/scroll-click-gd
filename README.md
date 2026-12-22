@@ -11,3 +11,5 @@ Menus and the pause screen scroll as usual. Untested.
 4. Put the `.geode` file in the `geode/mods` folder inside your Geometry Dash folder.
 
 Needs Geode v6.1.0 or a compatible newer version.
+
+Practice mode only: flick the wheel up and down fast for automatic 25-31 CPS spam.

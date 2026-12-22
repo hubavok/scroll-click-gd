@@ -1,50 +1,74 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/CCMouseDispatcher.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
+#include <Geode/utils/random.hpp>
 
 using namespace geode::prelude;
 
-// Seconds left before the scroll "button" is released (0 = not held)
-static float s_holdLeft = 0.f;
+static float s_holdLeft = 0.f;   // time until a normal scroll hold ends
+static float s_spamLeft = 0.f;   // time until auto spam ends
+static float s_toggleIn = 0.f;   // time until the next spam press or release
+static float s_sinceNotch = 1.f; // time since the last scroll notch
+static float s_lastDir = 0.f;
+static bool s_down = false;      // whether the mod is holding the button
+
+static void setButton(GJBaseGameLayer* level, bool down) {
+    if (s_down == down) return;
+    s_down = down;
+    level->handleButton(down, static_cast<int>(PlayerButton::Jump), true);
+}
 
 class $modify(CCMouseDispatcher) {
     bool dispatchScrollMSG(float y, float x) {
         auto level = PlayLayer::get();
+        if (!level || level->m_isPaused || y == 0.f) {
+            return CCMouseDispatcher::dispatchScrollMSG(y, x);
+        }
 
-        // Only take over the wheel during active gameplay,
-        // so scrolling in menus and the pause screen still works
-        if (level && !level->m_isPaused && y != 0.f) {
-            // Scrolling down (positive y) lets go at once
-            if (y > 0.f) {
-                if (s_holdLeft > 0.f) {
-                    s_holdLeft = 0.f;
-                    level->handleButton(false, static_cast<int>(PlayerButton::Jump), true);
-                }
-                return true;
-            }
+        float dir = y > 0.f ? 1.f : -1.f;
+        bool flicked = dir != s_lastDir && s_sinceNotch < 0.15f;
+        s_lastDir = dir;
+        s_sinceNotch = 0.f;
 
-            if (s_holdLeft <= 0.f) {
-                level->handleButton(true, static_cast<int>(PlayerButton::Jump), true);
-            }
-            // Every notch restarts the timer, so fast scrolling keeps holding
-            s_holdLeft = Mod::get()->getSettingValue<int64_t>("hold-ms") / 1000.f;
+        // Fast up-and-down scrolling starts auto spam, in practice mode only
+        if (level->m_isPracticeMode && (flicked || s_spamLeft > 0.f)) {
+            s_spamLeft = 0.15f;
+            s_holdLeft = 0.f;
             return true;
         }
 
-        return CCMouseDispatcher::dispatchScrollMSG(y, x);
+        if (dir > 0.f) { // scroll down: let go
+            s_holdLeft = 0.f;
+            setButton(level, false);
+        } else {         // scroll up: hold
+            s_holdLeft = Mod::get()->getSettingValue<int64_t>("hold-ms") / 1000.f;
+            setButton(level, true);
+        }
+        return true;
     }
 };
 
 class $modify(GJBaseGameLayer) {
     void update(float dt) {
         GJBaseGameLayer::update(dt);
+        s_sinceNotch += dt;
 
-        // Let go once the scrolling has paused for long enough
-        if (s_holdLeft > 0.f) {
-            s_holdLeft -= dt;
-            if (s_holdLeft <= 0.f) {
-                this->handleButton(false, static_cast<int>(PlayerButton::Jump), true);
+        if (s_spamLeft > 0.f) {
+            s_spamLeft -= dt;
+            s_toggleIn -= dt;
+            if (s_spamLeft <= 0.f) {
+                s_toggleIn = 0.f;
+                setButton(this, false);
+            } else if (s_toggleIn <= 0.f) {
+                // A press plus a release is one click
+                float cps = random::generate(25.f, 31.f);
+                s_toggleIn += 0.5f / cps;
+                if (s_toggleIn < 0.f) s_toggleIn = 0.f;
+                setButton(this, !s_down);
             }
+        } else if (s_holdLeft > 0.f) {
+            s_holdLeft -= dt;
+            if (s_holdLeft <= 0.f) setButton(this, false);
         }
     }
 };

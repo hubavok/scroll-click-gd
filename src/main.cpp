@@ -18,6 +18,21 @@ static void setButton(GJBaseGameLayer* level, bool down) {
     level->handleButton(down, static_cast<int>(PlayerButton::Jump), true);
 }
 
+// Once auto spam is used, GD treats this level session as test mode,
+// so no progress is saved until you leave the level and enter it again
+static void blockProgress(PlayLayer* level) {
+    level->m_isTestMode = true;
+    if (level->getChildByID("auto-spam-label"_spr)) return;
+
+    auto label = CCLabelBMFont::create("Auto spam used - no progress", "bigFont.fnt");
+    label->setID("auto-spam-label"_spr);
+    label->setScale(0.35f);
+    label->setOpacity(160);
+    auto size = CCDirector::get()->getWinSize();
+    label->setPosition({ size.width / 2.f, 12.f });
+    level->addChild(label, 1000);
+}
+
 class $modify(CCMouseDispatcher) {
     bool dispatchScrollMSG(float y, float x) {
         auto level = PlayLayer::get();
@@ -30,8 +45,9 @@ class $modify(CCMouseDispatcher) {
         s_lastDir = dir;
         s_sinceNotch = 0.f;
 
-        // Fast up-and-down scrolling starts auto spam, in practice mode only
-        if (level->m_isPracticeMode && (flicked || s_spamLeft > 0.f)) {
+        // Fast up-and-down scrolling starts auto spam
+        if (flicked || s_spamLeft > 0.f) {
+            blockProgress(level);
             s_spamLeft = 0.15f;
             s_holdLeft = 0.f;
             return true;

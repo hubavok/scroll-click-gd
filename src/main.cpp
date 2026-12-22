@@ -14,6 +14,15 @@ class $modify(CCMouseDispatcher) {
         // Only take over the wheel during active gameplay,
         // so scrolling in menus and the pause screen still works
         if (level && !level->m_isPaused && y != 0.f) {
+            // Scrolling down (positive y) lets go at once
+            if (y > 0.f) {
+                if (s_holdLeft > 0.f) {
+                    s_holdLeft = 0.f;
+                    level->handleButton(false, static_cast<int>(PlayerButton::Jump), true);
+                }
+                return true;
+            }
+
             if (s_holdLeft <= 0.f) {
                 level->handleButton(true, static_cast<int>(PlayerButton::Jump), true);
             }

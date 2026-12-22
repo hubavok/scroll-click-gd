@@ -5,15 +5,15 @@
 	},
 	"id": "yourname.scroll-click",
 	"name": "Scroll Click",
-	"version": "v1.1.0",
+	"version": "v1.2.0",
 	"developer": "yourname",
 	"description": "Jump with your scroll wheel.",
 	"settings": {
 		"hold-ms": {
 			"type": "int",
 			"name": "Hold time (ms)",
-			"description": "How long each scroll notch holds the button. Higher climbs more easily.",
-			"default": 60,
+			"description": "How long each scroll-up notch holds the button. Lower gives finer control, higher climbs more easily.",
+			"default": 50,
 			"min": 10,
 			"max": 250
 		}

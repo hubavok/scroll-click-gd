@@ -1,7 +1,7 @@
 # Scroll Click
 
-A Geode mod for Geometry Dash 2.2091: scrolling holds the jump button.
-Scroll fast to keep holding, slower to tap. Change "Hold time" in the mod settings.
+A Geode mod for Geometry Dash 2.2091: scrolling up holds the jump button, scrolling down lets go.
+Scroll up fast to keep holding, slower to tap. Change "Hold time" in the mod settings.
 Menus and the pause screen scroll as usual. Untested.
 
 ## Get the mod

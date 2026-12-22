@@ -1,0 +1,12 @@
+{
+	"geode": "6.1.0",
+	"gd": {
+		"win": "2.2091",
+		"mac": "2.2091"
+	},
+	"id": "yourname.scroll-click",
+	"name": "Scroll Click",
+	"version": "v1.0.0",
+	"developer": "yourname",
+	"description": "Jump with your scroll wheel."
+}

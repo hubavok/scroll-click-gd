@@ -1,0 +1,12 @@
+# Scroll Click
+
+A Geode mod for Geometry Dash 2.2091: each scroll of the mouse wheel is one jump.
+Menus and the pause screen scroll as usual. Untested.
+
+## Get the mod
+1. Push this folder to a GitHub repository.
+2. Open the Actions tab and wait for "Build Geode Mod" to finish.
+3. Download the `scroll-click` artifact and unzip it.
+4. Put the `.geode` file in the `geode/mods` folder inside your Geometry Dash folder.
+
+Needs Geode v6.1.0 or a compatible newer version.

@@ -12,5 +12,5 @@ Menus and the pause screen scroll as usual. Untested.
 
 Needs Geode v6.1.0 or a compatible newer version.
 
-Flick the wheel up and down fast for automatic 25-31 CPS spam. Using it turns off
+Flick the wheel up and down fast for automatic 35-45 CPS spam. Using it turns off
 progress saving until you leave the level and enter it again.

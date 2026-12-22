@@ -77,7 +77,7 @@ class $modify(GJBaseGameLayer) {
                 setButton(this, false);
             } else if (s_toggleIn <= 0.f) {
                 // A press plus a release is one click
-                float cps = random::generate(25.f, 31.f);
+                float cps = random::generate(35.f, 45.f);
                 s_toggleIn += 0.5f / cps;
                 if (s_toggleIn < 0.f) s_toggleIn = 0.f;
                 setButton(this, !s_down);

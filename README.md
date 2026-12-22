@@ -1,3 +1,4 @@
+# ANY COMPLETIONS MADE WITH THIS IS NOT GONNA BE SAVED
 # Scroll Click
 
 A Geode mod for Geometry Dash 2.2091: scrolling up holds the jump button, scrolling down lets go.

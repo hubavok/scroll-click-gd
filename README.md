@@ -14,3 +14,5 @@ Needs Geode v6.1.0 or a compatible newer version.
 
 Flick the wheel up and down fast for automatic 55-65 CPS spam. Using it turns off
 progress saving until you leave the level and enter it again.
+
+Hold E to force up, Q to force down. Change the keys in the mod settings.

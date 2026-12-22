@@ -5,7 +5,7 @@
 	},
 	"id": "yourname.scroll-click",
 	"name": "Scroll Click",
-	"version": "v1.3.0",
+	"version": "v1.4.0",
 	"developer": "yourname",
 	"description": "Jump with your scroll wheel.",
 	"settings": {
@@ -16,6 +16,20 @@
 			"default": 50,
 			"min": 10,
 			"max": 250
+		},
+		"force-up": {
+			"type": "keybind",
+			"name": "Force up",
+			"description": "Hold to force the button down.",
+			"default": "E",
+			"category": "gameplay"
+		},
+		"force-down": {
+			"type": "keybind",
+			"name": "Force down",
+			"description": "Hold to force a release.",
+			"default": "Q",
+			"category": "gameplay"
 		}
 	}
 }

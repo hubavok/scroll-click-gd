@@ -1,6 +1,8 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/CCMouseDispatcher.hpp>
 #include <Geode/modify/GJBaseGameLayer.hpp>
+#include <Geode/modify/PlayLayer.hpp>
+#include <Geode/loader/SettingV3.hpp>
 #include <Geode/utils/random.hpp>
 
 using namespace geode::prelude;
@@ -11,6 +13,8 @@ static float s_toggleIn = 0.f;   // time until the next spam press or release
 static float s_sinceNotch = 1.f; // time since the last scroll notch
 static float s_lastDir = 0.f;
 static bool s_down = false;      // whether the mod is holding the button
+static bool s_forceUp = false;   // force up key is held
+static bool s_forceDown = false; // force down key is held
 
 static void setButton(GJBaseGameLayer* level, bool down) {
     if (s_down == down) return;
@@ -39,6 +43,9 @@ class $modify(CCMouseDispatcher) {
         if (!level || level->m_isPaused || y == 0.f) {
             return CCMouseDispatcher::dispatchScrollMSG(y, x);
         }
+
+        // The force keys override the wheel
+        if (s_forceUp || s_forceDown) return true;
 
         float dir = y > 0.f ? 1.f : -1.f;
         bool flicked = dir != s_lastDir && s_sinceNotch < 0.15f;
@@ -69,6 +76,13 @@ class $modify(GJBaseGameLayer) {
         GJBaseGameLayer::update(dt);
         s_sinceNotch += dt;
 
+        if (s_forceUp || s_forceDown) {
+            s_spamLeft = 0.f;
+            s_holdLeft = 0.f;
+            setButton(this, !s_forceDown); // down wins if both are held
+            return;
+        }
+
         if (s_spamLeft > 0.f) {
             s_spamLeft -= dt;
             s_toggleIn -= dt;
@@ -88,3 +102,32 @@ class $modify(GJBaseGameLayer) {
         }
     }
 };
+
+class $modify(PlayLayer) {
+    void resetLevel() {
+        PlayLayer::resetLevel();
+        // The game drops held buttons on restart, so forget ours too
+        s_down = false;
+        s_holdLeft = 0.f;
+        s_spamLeft = 0.f;
+    }
+};
+
+static void onForceKey(bool& held, bool down) {
+    held = down;
+    auto level = PlayLayer::get();
+    if (!level || level->m_isPaused) return;
+
+    bool press = s_forceUp && !s_forceDown;
+    s_down = press;
+    level->handleButton(press, static_cast<int>(PlayerButton::Jump), true);
+}
+
+$on_mod(Loaded) {
+    listenForKeybindSettingPresses("force-up", [](Keybind const&, bool down, bool repeat, double) {
+        if (!repeat) onForceKey(s_forceUp, down);
+    });
+    listenForKeybindSettingPresses("force-down", [](Keybind const&, bool down, bool repeat, double) {
+        if (!repeat) onForceKey(s_forceDown, down);
+    });
+}
